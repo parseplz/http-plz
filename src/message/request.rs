@@ -250,4 +250,11 @@ mod tests {
             .build();
         assert_eq!(req.into_one_rep().into_bytes(), expected);
     }
+
+    #[test]
+    fn test_two_into_one_rep_request_without_host() {
+        let uri = Uri::try_from("https://www.google.com/").unwrap();
+        let req = Request::builder().method(Method::GET).uri(uri).build();
+        assert_eq!(req.into_one_rep().into_bytes(), "GET / HTTP/2\r\n\r\n");
+    }
 }

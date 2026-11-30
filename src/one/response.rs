@@ -49,6 +49,10 @@ impl OneResponse {
     pub fn set_status(&mut self, status: u16) {
         self.message_head.info_line_mut().set_status(status);
     }
+
+    pub fn content_length(&self) -> Option<&[u8]> {
+        self.header_map().value_of_key(CONTENT_LENGTH)
+    }
 }
 
 impl From<(Response, Version)> for OneResponse {

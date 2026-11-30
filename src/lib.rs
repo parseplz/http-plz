@@ -12,3 +12,5 @@ pub use crate::one::response::OneResponse;
 
 pub use header_plz::message_head::OneMessageHead;
 pub use normalize::NormalizerOpts;
+
+pub use one::impl_try_from_bytes::MsgParseErr;

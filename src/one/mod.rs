@@ -189,12 +189,11 @@ where
 }
 
 fn partial_chunked_to_raw(vec_body: Vec<ChunkType>) -> Option<BytesMut> {
-    let mut iter = vec_body.into_iter().map(|c| c.into_bytes());
-    let mut body = iter.next()?;
-    for chunk in iter {
-        body.unsplit(chunk);
-    }
-    Some(body)
+    let iter = vec_body.into_iter().map(|c| c.into_bytes());
+    iter.reduce(|mut acc, chunk| {
+        acc.unsplit(chunk);
+        acc
+    })
 }
 
 pub(crate) fn process_two_headers_and_body(
@@ -322,5 +321,30 @@ mod tests {
         assert_eq!(result, expected);
         drop(chain);
         assert_eq!(res.into_bytes(), expected);
+    }
+
+    #[test]
+    fn probe_std_file_vectored_loop() -> std::io::Result<()> {
+        let r = OneResponseBuilder::default()
+            .status(200)
+            .headers(build_header_map())
+            .body("dead body".into())
+            .build()
+            .unwrap();
+        let path = "/tmp/probe_std_vectored.txt";
+        let mut f = std::fs::File::create(path)?;
+        let mut chain = r.as_chain();
+        while chain.has_remaining() {
+            let mut slices = [std::io::IoSlice::new(&[]); 64];
+            let cnt = chain.chunks_vectored(&mut slices);
+            let n = std::io::Write::write_vectored(&mut f, &slices[..cnt])?;
+            chain.advance(n);
+        }
+        assert_eq!(
+            std::fs::read_to_string(path)?,
+            "POST /foo HTTP/1.1\r\nkey1: value1\r\nkey2: value2\r\nkey3: value3\r\n\
+         key4: value4\r\nkey5: value5\r\n\r\ndead body"
+        );
+        Ok(())
     }
 }

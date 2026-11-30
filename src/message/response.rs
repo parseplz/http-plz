@@ -1,8 +1,10 @@
+use decompression_plz::DecompressTrait;
 use header_plz::Version;
 use header_plz::body_headers::BodyHeader;
 use header_plz::body_headers::parse::{
     ParseBodyHeaders, parse_body_headers_response,
 };
+use header_plz::const_headers::CONTENT_LENGTH;
 use header_plz::status::InvalidStatusCode;
 use header_plz::{ResponseLine, status::StatusCode};
 
@@ -46,6 +48,10 @@ impl Response {
 
     pub fn into_one_rep(self) -> OneResponse {
         OneResponse::from((self, Version::H2))
+    }
+
+    pub fn content_length(&self) -> Option<&[u8]> {
+        self.header_map().value_of_key(CONTENT_LENGTH)
     }
 }
 

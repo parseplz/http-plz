@@ -87,6 +87,26 @@ impl OneRequest {
     pub fn set_uri(&mut self, uri: &[u8]) {
         self.message_head.info_line_mut().set_uri(uri)
     }
+
+    /// Returns `true` when the request has a `Host` header.
+    ///
+    /// The check is case-insensitive.
+    pub fn has_host(&self) -> bool {
+        self.has_header_key(HOST).is_some()
+    }
+
+    /// Inserts `Host: <authority>` when the request has no `Host` header.
+    ///
+    /// An existing `Host` header is kept. Returns `true` when the header
+    /// was inserted.
+    pub fn ensure_host(&mut self, authority: &str) -> bool {
+        if self.has_host() {
+            return false;
+        }
+        // Canonical casing keeps case-sensitive request-file parsers working.
+        self.insert_header(b"Host", authority.as_bytes());
+        true
+    }
 }
 
 impl From<(Request, Version)> for OneRequest {
@@ -94,18 +114,12 @@ impl From<(Request, Version)> for OneRequest {
         let body = req.take_body();
         let trailer = req.take_trailers();
 
-        let mut header_map =
+        let header_map =
             process_two_headers_and_body(req.headers, body.as_ref(), trailer);
 
         let (method, uri, _) = req.info_line.into_parts();
 
         let info_line = OneRequestLine::from((method, &uri, version));
-
-        if let Some(host) = uri.authority()
-            && !header_map.has_key(HOST)
-        {
-            header_map.insert(HOST, host);
-        }
 
         let message_head =
             MessageHead::new(info_line, header_map, CRLF.into());
@@ -246,5 +260,38 @@ mod tests {
             OneRequest::try_from(BytesMut::from(input.as_bytes())).unwrap();
         one.body_headers = None;
         assert_eq!(one, verify.into());
+    }
+
+    #[test]
+    fn test_ensure_host_inserts_header() {
+        let mut request = OneRequest::try_from(BytesMut::from(
+            "GET /a HTTP/2\r\nx-test: value\r\n\r\n",
+        ))
+        .unwrap();
+
+        assert!(!request.has_host());
+        assert!(request.ensure_host("example.com:8443"));
+        assert!(request.has_host());
+        assert_eq!(
+            request.into_bytes(),
+            BytesMut::from(
+                "GET /a HTTP/2\r\nx-test: value\r\nHost: example.com:8443\r\n\r\n"
+            )
+        );
+    }
+
+    #[test]
+    fn test_ensure_host_keeps_existing_header() {
+        let mut request = OneRequest::try_from(BytesMut::from(
+            "GET /a HTTP/2\r\nhOsT: kept.example\r\n\r\n",
+        ))
+        .unwrap();
+
+        assert!(request.has_host());
+        assert!(!request.ensure_host("ignored.example"));
+        assert_eq!(
+            request.into_bytes(),
+            BytesMut::from("GET /a HTTP/2\r\nhOsT: kept.example\r\n\r\n")
+        );
     }
 }
