@@ -8,10 +8,10 @@ license = "MIT"
 edition = "2024"
 
 [dependencies]
-body-plz = "0.0.55"
+body-plz = "0.0.56"
 bytes = "1.11.1"
-decompression-plz = "0.0.32"
-header-plz = "0.0.50"
+decompression-plz = "0.0.33"
+header-plz = "0.0.51"
 thiserror = "2.0.18"
 bon = "3.9.1"
 

@@ -34,9 +34,9 @@ dependencies = [
 
 [[package]]
 name = "body-plz"
-version = "0.0.55"
+version = "0.0.56"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bca60227b6707d4aec6e0ce57e34bb9c3142e906be38b3b9f07fb977f1083b67"
+checksum = "cecd126a8ecf6f17f363db72275371142196da5682c331a6c850adb753fd703e"
 dependencies = [
  "buffer-plz",
  "bytes",
@@ -169,9 +169,9 @@ dependencies = [
 
 [[package]]
 name = "decompression-plz"
-version = "0.0.32"
+version = "0.0.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c321172866b38287e815aec84388239a2115da86830fc564e2c38e764f58aa82"
+checksum = "fda51d700712c0d706051904768e19399d129c7aee191a45562a7aa92c00002d"
 dependencies = [
  "body-plz",
  "brotli",
@@ -273,9 +273,9 @@ checksum = "4f467dd6dccf739c208452f8014c75c18bb8301b050ad1cfb27153803edb0f51"
 
 [[package]]
 name = "header-plz"
-version = "0.0.50"
+version = "0.0.51"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2dbfb70309a4acbb4390ed60986fc59777045cdfae811a78c19f1c043130a0b0"
+checksum = "111b9b38c0b1219185eb8fbe3befaf29bcd6c017c55cb5d6a8cc61a19bd39cb3"
 dependencies = [
  "buffer-plz",
  "bytes",
