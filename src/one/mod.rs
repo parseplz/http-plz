@@ -350,8 +350,8 @@ mod tests {
         }
         assert_eq!(
             std::fs::read_to_string(path)?,
-            "POST /foo HTTP/1.1\r\nkey1: value1\r\nkey2: value2\r\nkey3: value3\r\n\
-         key4: value4\r\nkey5: value5\r\n\r\ndead body"
+            "HTTP/1.1 200 OK\r\nkey1: value1\r\nkey2: value2\r\nkey3: value3\r\n\
+                 key4: value4\r\nkey5: value5\r\n\r\ndead body"
         );
         Ok(())
     }
