@@ -60,6 +60,14 @@ where
         self.message_head.version()
     }
 
+    pub fn is_http11(&self) -> bool {
+        matches!(self.version(), Some(Version::H11))
+    }
+
+    pub fn is_request(&self) -> bool {
+        self.message_head.info_line().is_request()
+    }
+
     // Header Related methods
     pub fn message_head(&self) -> &OneMessageHead<T> {
         &self.message_head
@@ -346,5 +354,27 @@ mod tests {
          key4: value4\r\nkey5: value5\r\n\r\ndead body"
         );
         Ok(())
+    }
+
+    #[test]
+    fn test_one_is_http11_and_is_request() {
+        let req_11 = OneRequestBuilder::default()
+            .method(Method::POST)
+            .uri("/upload")
+            .build();
+        assert!(req_11.is_http11());
+        assert!(req_11.is_request());
+
+        let req_10 = crate::OneRequest::try_from(BytesMut::from(
+            "POST /upload HTTP/1.0\r\nContent-Length: 0\r\n\r\n",
+        ))
+        .unwrap();
+        assert!(!req_10.is_http11());
+        assert!(req_10.is_request());
+
+        let res_11 =
+            OneResponseBuilder::default().status(200).build().unwrap();
+        assert!(res_11.is_http11());
+        assert!(!res_11.is_request());
     }
 }

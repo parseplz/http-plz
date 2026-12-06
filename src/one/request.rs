@@ -88,9 +88,6 @@ impl OneRequest {
         self.message_head.info_line_mut().set_uri(uri)
     }
 
-    /// Returns `true` when the request has a `Host` header.
-    ///
-    /// The check is case-insensitive.
     pub fn has_host(&self) -> bool {
         self.has_header_key(HOST).is_some()
     }
